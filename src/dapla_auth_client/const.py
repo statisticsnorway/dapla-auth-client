@@ -10,15 +10,6 @@ class DaplaEnvironment(Enum):
     PROD = "PROD"
 
 
-class DaplaService(Enum):
-    """Represents the 'DAPLA_SERVICE' environment variable."""
-
-    JUPYTERLAB = "JUPYTERLAB"
-    VS_CODE = "VS_CODE"
-    R_STUDIO = "R_STUDIO"
-    CLOUD_RUN = "CLOUD_RUN"
-
-
 class DaplaRegion(Enum):
     """Represents the 'DAPLA_REGION' environment variable."""
 

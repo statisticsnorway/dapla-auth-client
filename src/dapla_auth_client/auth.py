@@ -8,7 +8,6 @@ import requests
 
 from dapla_auth_client.const import DaplaEnvironment
 from dapla_auth_client.const import DaplaRegion
-from dapla_auth_client.const import DaplaService
 
 logger = logging.getLogger(__name__)
 
@@ -18,7 +17,7 @@ class AuthClient:
 
     @staticmethod
     def get_current_dapla_metadata() -> (
-        tuple[DaplaEnvironment | None, DaplaService | None, DaplaRegion | None]
+        tuple[DaplaEnvironment | None, DaplaRegion | None]
     ):
         """Read the DAPLA related environment variables and return them as a tuple."""
         if env_var := os.getenv("DAPLA_ENVIRONMENT"):
@@ -26,22 +25,17 @@ class AuthClient:
         else:
             env = None
 
-        if service_var := os.getenv("DAPLA_SERVICE"):
-            service = DaplaService(service_var)
-        else:
-            service = None
-
         if region_var := os.getenv("DAPLA_REGION"):
             region = DaplaRegion(region_var)
         else:
             region = None
 
-        return env, service, region
+        return env, region
 
     @staticmethod
     def get_dapla_region() -> DaplaRegion | None:
         """Checks if the current Dapla Region is Dapla Lab."""
-        _, _, region = AuthClient.get_current_dapla_metadata()
+        _, region = AuthClient.get_current_dapla_metadata()
         return region
 
     @staticmethod
@@ -92,7 +86,7 @@ class AuthClient:
         Returns:
             A tuple of (keycloak-token, expiry).
         """
-        _, _, region = AuthClient.get_current_dapla_metadata()
+        _, region = AuthClient.get_current_dapla_metadata()
         if region != DaplaRegion.DAPLA_LAB:
             raise RuntimeError("Dapla Lab region not detected.")
 
@@ -148,7 +142,7 @@ class AuthClient:
         Returns:
             str: The Keycloak token for the current user.
         """
-        _, _, region = AuthClient.get_current_dapla_metadata()
+        _, region = AuthClient.get_current_dapla_metadata()
         if region != DaplaRegion.DAPLA_LAB:
             raise RuntimeError("Dapla Lab region not detected.")
 
