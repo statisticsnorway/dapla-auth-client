@@ -11,12 +11,12 @@ import responses
 
 from dapla_auth_client import AuthClient
 from dapla_auth_client import MissingConfigurationException
+from dapla_auth_client.const import DaplaRegion
 
 
 @mock.patch.dict(
     "dapla_auth_client.auth.os.environ",
     {
-        "DAPLA_SERVICE": "JUPYTERLAB",
         "DAPLA_REGION": "DAPLA_LAB",
     },
     clear=True,
@@ -45,7 +45,6 @@ def test_fetch_personal_token_for_dapla_lab(
 @mock.patch.dict(
     "dapla_auth_client.auth.os.environ",
     {
-        "DAPLA_SERVICE": "JUPYTERLAB",
         "DAPLA_REGION": "DAPLA_LAB",
     },
     clear=True,
@@ -77,7 +76,6 @@ def test_fetch_personal_token_error_on_dapla_lab(
 @mock.patch.dict(
     "dapla_auth_client.auth.os.environ",
     {
-        "DAPLA_SERVICE": "JUPYTERLAB",
         "DAPLA_REGION": "DAPLA_LAB",
     },
     clear=True,
@@ -243,3 +241,15 @@ def test_exchange_kubernetes_token_request_failure(
     with pytest.raises(RuntimeError) as excinfo:
         AuthClient._exchange_kubernetes_token_for_keycloak_token()
     assert "Failed to fetch Keycloak token for Dapla Lab." in str(excinfo.value)
+
+
+@mock.patch.dict(
+    "dapla_auth_client.auth.os.environ",
+    {
+        "DAPLA_SERVICE": "SOME_NEW_SERVICE",
+        "DAPLA_REGION": "DAPLA_LAB",
+    },
+    clear=True,
+)
+def test_unknown_dapla_service_is_ignored() -> None:
+    assert AuthClient.get_dapla_region() == DaplaRegion.DAPLA_LAB
